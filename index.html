@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#43a07f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>栗禾excel</title>
+<style>
+  :root{
+    --primary:#4fae8b; --primary-dark:#3b8d70; --primary-bg:#e6f5ee;
+    --bg:#f3f8f5; --card:#ffffff; --line:#e6eee9;
+    --text:#20322b; --text2:#677a72; --text3:#94a59d;
+    --green:#2e9e6e; --green-bg:#e0f5ea;
+    --orange:#e89a5c; --orange-bg:#fdf1e3;
+    --blue:#8b7ff0; --blue-bg:#efedfd;
+    --red:#e45c6e; --red-bg:#fdecef;
+    --shadow:0 2px 10px rgba(32,50,43,.07);
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:16px}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--text); padding-bottom:calc(64px + env(safe-area-inset-bottom));
+    max-width:560px; margin:0 auto; min-height:100vh;
+  }
+  input,select,textarea,button{font-family:inherit;font-size:1rem;color:inherit}
+  .hide{display:none!important}
+
+  /* ---------- 顶部导航栏（小程序风格） ---------- */
+  .app-nav{
+    position:sticky; top:0; z-index:20; background:#fff;
+    border-bottom:1px solid var(--line); margin-bottom:0;
+  }
+  .nav-bar{
+    display:flex; align-items:center; justify-content:center; position:relative;
+    height:42px; padding:0 16px 4px;
+  }
+  .nav-title{font-size:1rem; font-weight:600; color:var(--text)}
+  .nav-refresh{
+    position:absolute; left:16px; top:6px;
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(32,50,43,.07); border:1px solid rgba(32,50,43,.08);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.05rem; color:var(--text2); cursor:pointer; line-height:1;
+  }
+  .nav-refresh:active{background:rgba(32,50,43,.14)}
+  .capsule{
+    position:absolute; right:16px; top:6px;
+    display:flex; align-items:center; gap:9px;
+    background:rgba(32,50,43,.07); border-radius:16px; padding:4px 11px; cursor:pointer;
+    border:1px solid rgba(32,50,43,.08);
+  }
+  .capsule:active{background:rgba(32,50,43,.14)}
+  .capsule .dots{font-size:.9rem; color:var(--text2); letter-spacing:2.5px; transform:translateY(-1px)}
+  .capsule .circle{width:11px; height:11px; border-radius:50%; border:1.5px solid var(--text2)}
+
+  /* ---------- 收入卡片（内容区顶部） ---------- */
+  .income-cards{
+    background:linear-gradient(135deg,#43a07f,#6fc6a1);
+    border-radius:var(--radius); margin:12px; padding:14px;
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; box-shadow:var(--shadow);
+  }
+  .income-cards .sum-cell{cursor:pointer; background:rgba(255,255,255,.16); border-radius:12px; padding:10px 12px; transition:background .15s}
+  .income-cards .sum-cell:active{background:rgba(255,255,255,.26)}
+  .income-cards .sum-cell .label{font-size:.74rem; color:#fff; opacity:.9; display:flex; align-items:center; gap:4px}
+  .income-cards .sum-cell .label .arrow{font-size:.7rem; opacity:.8}
+  .income-cards .sum-cell .num{font-size:1.4rem; font-weight:800; color:#fff; letter-spacing:.4px; margin-top:3px; line-height:1.1}
+  .income-cards .sum-cell .sub{font-size:.7rem; color:#fff; opacity:.85; margin-top:3px}
+
+  /* ---------- 卡片 ---------- */
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin:0 12px 12px;padding:14px}
+  .card-title{font-size:.95rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+  .card-title .sub{font-size:.78rem;color:var(--text3);font-weight:400}
+
+  /* ---------- 表单 ---------- */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:.78rem;color:var(--text2);font-weight:600}
+  .field input,.field select,.field textarea{
+    border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fafbfd;outline:none;
+    transition:border-color .15s;font-size:1rem;width:100%;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);background:#fff}
+  .field textarea{resize:vertical;min-height:64px}
+  .amount-input{font-size:1.3rem!important;font-weight:700;color:var(--primary)!important}
+  .balance-tip{
+    font-size:.8rem;font-weight:600;color:var(--green);
+    background:var(--green-bg);border-radius:10px;padding:9px 12px;
+  }
+  .btn{
+    border:none;border-radius:12px;padding:13px 16px;font-size:1rem;font-weight:700;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity .15s;
+  }
+  .btn:active{opacity:.75}
+  .btn-primary{background:var(--primary);color:#fff;width:100%;margin-top:12px}
+  .btn-ghost{background:var(--primary-bg);color:var(--primary)}
+  .btn-danger{background:var(--red-bg);color:var(--red)}
+  .form-actions{display:flex;gap:10px}
+  .form-actions .btn{flex:1;margin-top:12px}
+  .editing-tip{display:none;align-items:center;justify-content:space-between;background:var(--orange-bg);color:var(--orange);
+    border-radius:10px;padding:8px 12px;font-size:.8rem;font-weight:600;margin-bottom:10px}
+  .editing-tip.show{display:flex}
+
+  /* ---------- 列表 ---------- */
+  .toolbar{display:flex;gap:8px;margin:0 12px 10px}
+  .search-box{flex:1;position:relative}
+  .search-box input{
+    width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 34px;background:var(--card);
+    outline:none;font-size:.9rem;
+  }
+  .search-box .icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:.85rem}
+  .filter-chips{display:flex;gap:6px;overflow-x:auto;margin:0 12px 10px;padding-bottom:2px}
+  .chip{
+    flex-shrink:0;border:1px solid var(--line);background:var(--card);color:var(--text2);
+    border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:600;cursor:pointer;
+  }
+  .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .order-item{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .order-item:last-child{border-bottom:none}
+  .order-item .date-box{flex-shrink:0;width:46px;text-align:center;background:var(--primary-bg);border-radius:10px;padding:7px 0}
+  .order-item .date-box .d{font-size:1.05rem;font-weight:800;color:var(--primary);line-height:1.1}
+  .order-item .date-box .m{font-size:.62rem;color:var(--text2);margin-top:2px}
+  .order-item .info{flex:1;min-width:0}
+  .order-item .info .content{font-size:.95rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .order-item .info .meta{font-size:.76rem;color:var(--text3);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .order-item .right{text-align:right;flex-shrink:0}
+  .order-item .right .amount{font-size:1.05rem;font-weight:800;color:var(--text)}
+  .order-item .right .amount::before{content:"¥";font-size:.72em;margin-right:1px;color:var(--text3)}
+  .order-item .right .del{margin-top:6px;font-size:.72rem;color:var(--text3);background:none;border:none;cursor:pointer;padding:2px 4px;border-radius:6px}
+  .order-item .right .del:active{color:var(--red)}
+  .order-item .right .unpaid-tip{
+    margin-top:5px;font-size:.8rem;font-weight:800;color:var(--red);
+    background:var(--red-bg);padding:3px 9px;border-radius:8px;display:inline-block;
+    letter-spacing:.5px;
+  }
+  .order-item .right .cleared-tip{
+    margin-top:5px;font-size:.66rem;font-weight:600;color:var(--text3);
+    padding:2px 6px;border-radius:6px;display:inline-block;
+  }
+  .badge{font-size:.66rem;font-weight:700;padding:2px 8px;border-radius:999px}
+  .badge.doing{background:var(--orange-bg);color:var(--orange)}
+  .badge.done{background:var(--blue-bg);color:var(--blue)}
+  .badge.paid{background:var(--green-bg);color:var(--green)}
+  .empty{padding:36px 12px;text-align:center;color:var(--text3);font-size:.9rem}
+  .empty .big{font-size:2.2rem;margin-bottom:8px}
+
+  /* ---------- 统计 ---------- */
+  .period-tabs{display:flex;gap:6px;margin:0 12px 10px;background:var(--card);border-radius:12px;padding:4px}
+  .period-tabs .pt{flex:1;text-align:center;padding:9px 0;border-radius:9px;font-size:.88rem;font-weight:700;color:var(--text2);cursor:pointer;transition:all .15s}
+  .period-tabs .pt.active{background:var(--primary);color:#fff}
+  .stat-hero{background:linear-gradient(135deg,#43a07f,#6fc6a1);border-radius:var(--radius);margin:0 12px 12px;padding:18px 16px;color:#fff}
+  .stat-hero .title{font-size:.8rem;opacity:.85;display:flex;align-items:center;gap:6px}
+  .stat-hero .title .chg{font-size:.72rem;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.18)}
+  .stat-hero .total{font-size:2.1rem;font-weight:800;margin-top:6px;letter-spacing:.5px}
+  .stat-hero .total small{font-size:.9rem;font-weight:600;opacity:.85;margin-right:4px}
+  .stat-hero .meta{display:flex;gap:18px;margin-top:10px;font-size:.78rem;opacity:.9}
+  .stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px 12px}
+  .stat-cards .sc{background:var(--card);border-radius:12px;padding:12px}
+  .stat-cards .sc .k{font-size:.75rem;color:var(--text2)}
+  .stat-cards .sc .v{font-size:1.15rem;font-weight:800;margin-top:4px}
+  .chart-wrap{overflow-x:auto}
+  .chart-wrap svg{display:block;width:100%;min-width:300px}
+  .bar-row{display:flex;align-items:flex-end;gap:8px;padding:10px 0 0}
+  .detail-list .dl-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+  .detail-list .dl-row:last-child{border-bottom:none}
+  .detail-list .dl-row .dl-label{color:var(--text2)}
+  .detail-list .dl-row .dl-val{font-weight:700}
+
+  /* ---------- 我的 ---------- */
+  .menu-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .menu-row:last-child{border-bottom:none}
+  .menu-row .mi{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
+  .menu-row .mt{flex:1}
+  .menu-row .mt .t{font-size:.92rem;font-weight:600}
+  .menu-row .mt .s{font-size:.74rem;color:var(--text3);margin-top:2px}
+  .menu-row .mv{color:var(--text3);font-size:.85rem}
+  .notice{font-size:.74rem;color:var(--text3);line-height:1.7;margin-top:14px}
+  .notice b{color:var(--text2)}
+
+  /* ---------- 下拉刷新指示器 ---------- */
+  .pull-tip{
+    position:fixed; top:0; left:50%; transform:translate(-50%,-120%);
+    z-index:60; background:var(--card); border:1px solid var(--line); border-radius:999px;
+    padding:8px 18px; font-size:.8rem; color:var(--text2); font-weight:600;
+    display:flex; align-items:center; gap:8px; box-shadow:var(--shadow);
+    transition:transform .25s ease; white-space:nowrap;
+  }
+  .pull-tip.show{transform:translate(-50%, calc(env(safe-area-inset-top) + 10px))}
+  .pull-tip .pull-arrow{display:inline-block; transition:transform .2s; font-size:1rem}
+  .pull-tip .pull-arrow.flip{transform:rotate(180deg)}
+  .pull-tip .spin{display:inline-block; animation:rot .9s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+
+  /* ---------- 底部 tabBar（小程序风格） ---------- */
+  nav{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:30;
+    background:#fff;
+    border-top:1px solid var(--line);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+  }
+  nav .tab{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;
+    cursor:pointer;color:var(--text3);font-size:.64rem;font-weight:600;
+  }
+  nav .tab svg{width:23px;height:23px;fill:currentColor}
+  nav .tab.active{color:var(--primary)}
+
+  /* ---------- 弹窗 ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:99;
+    background:rgba(28,34,48,.92);color:#fff;padding:10px 18px;border-radius:12px;font-size:.85rem;
+    opacity:0;pointer-events:none;transition:all .25s;max-width:86%;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .modal-mask{
+    position:fixed;inset:0;z-index:50;background:rgba(20,25,40,.5);display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+  .modal{background:var(--card);border-radius:16px;width:100%;max-width:340px;padding:20px;text-align:center}
+  .modal h3{font-size:1.02rem;margin-bottom:8px}
+  .modal p{font-size:.85rem;color:var(--text2);line-height:1.6;margin-bottom:16px}
+  .modal .btns{display:flex;gap:10px}
+  .modal .btns .btn{flex:1;margin-top:0;padding:11px 0;font-size:.9rem}
+  .seg{display:inline-flex;background:var(--primary-bg);border-radius:999px;padding:2px}
+  .seg button{border:none;background:none;padding:4px 14px;border-radius:999px;font-size:.78rem;font-weight:600;color:var(--primary);cursor:pointer}
+  .seg button.active{background:var(--primary);color:#fff}
+</style>
+</head>
+<body>
+
+<header class="app-nav">
+  <div class="nav-bar">
+    <div class="nav-refresh" onclick="location.reload()" title="刷新">⟳</div>
+    <div class="nav-title">栗禾excel</div>
+    <div class="capsule" onclick="showAbout()">
+      <span class="dots">•••</span>
+      <span class="circle"></span>
+    </div>
+  </div>
+</header>
+
+<div class="pull-tip" id="pullTip">
+  <span class="pull-arrow" id="pullArrow">↓</span>
+  <span id="pullText">下拉刷新</span>
+</div>
+
+<div class="income-cards">
+  <div class="sum-cell" onclick="switchTab('stats')">
+    <div class="label">本月收入 <span class="arrow">›</span></div>
+    <div class="num" id="headerMonthAmount">¥0</div>
+  </div>
+  <div class="sum-cell" onclick="switchTab('mine')">
+    <div class="label">累计收入 <span class="arrow">›</span></div>
+    <div class="num" id="headerTotalAmount">¥0</div>
+    <div class="sub" id="headerTotalCount">0 笔</div>
+  </div>
+</div>
+
+<main>
+  <!-- ============ 记账页 ============ -->
+  <section id="tab-add">
+    <div class="card">
+      <div class="card-title">
+        <span id="formTitle">记一笔</span>
+        <button class="btn btn-ghost" id="collapseBtn" style="padding:5px 12px;font-size:.78rem;margin:0" onclick="toggleForm()">收起</button>
+      </div>
+      <div id="editingTip" class="editing-tip">
+        <span>✏️ 正在编辑订单</span>
+        <b style="cursor:pointer" onclick="cancelEdit()">取消编辑</b>
+      </div>
+      <form id="orderForm" onsubmit="submitForm(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>日期</label>
+            <input type="date" id="fDate" required>
+          </div>
+          <div class="field">
+            <label>金额 (元)</label>
+            <input type="number" id="fAmount" class="amount-input" placeholder="0.00" inputmode="decimal" step="0.01" min="0" required>
+          </div>
+          <div class="field full">
+            <label>订单内容 *</label>
+            <input type="text" id="fContent" placeholder="例如：PPT 排版 20 页" required maxlength="60">
+          </div>
+          <div class="field">
+            <label>定金 (元) *</label>
+            <input type="number" id="fDeposit" class="amount-input" placeholder="0.00" inputmode="decimal" step="0.01" min="0" oninput="updateBalance()" required>
+          </div>
+          <div class="field">
+            <label>最晚交付 *</label>
+            <input type="date" id="fDeadline" required>
+          </div>
+          <div class="field">
+            <label>客户 / 来源</label>
+            <select id="fClient" onchange="onClientChange()">
+              <option value="">请选择</option>
+              <option value="闲鱼">闲鱼</option>
+              <option value="抖音">抖音</option>
+              <option value="小红书">小红书</option>
+              <option value="朋友介绍">朋友介绍</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="field full hide" id="fClientOtherWrap">
+            <label>其他来源（具体说明）</label>
+            <input type="text" id="fClientOther" placeholder="例如：BOSS直聘、微信老客户..." maxlength="30">
+          </div>
+          <div class="field">
+            <label>状态</label>
+            <select id="fStatus">
+              <option value="doing">进行中</option>
+              <option value="done">已完成</option>
+              <option value="paid" selected>已收款</option>
+            </select>
+          </div>
+          <div class="field full">
+            <div class="balance-tip" id="balanceTip">尾款：¥0（自动 = 金额 − 定金）</div>
+          </div>
+          <div class="field full">
+            <label>备注（选填）</label>
+            <input type="text" id="fNote" placeholder="选填：交付时间、要求等" maxlength="100">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">＋ 保存订单</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card-title" style="margin:14px 16px 8px">订单列表 <span class="sub" id="listCount"></span></div>
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="icon">🔍</span>
+        <input type="search" id="searchInput" placeholder="搜索内容 / 客户 / 备注" oninput="renderList()">
+      </div>
+    </div>
+    <div class="filter-chips" id="filterChips"></div>
+    <div class="card" id="listCard">
+      <div id="orderList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 统计页 ============ -->
+  <section id="tab-stats" class="hide">
+    <div class="period-tabs" id="periodTabs"></div>
+    <div class="stat-hero">
+      <div class="title"><span id="periodLabel">本月</span><span class="chg" id="periodChg"></span></div>
+      <div class="total"><small>¥</small><span id="statTotal">0</span></div>
+      <div class="meta">
+        <span id="statOrders"></span>
+        <span id="statAvg"></span>
+        <span id="statDays"></span>
+      </div>
+    </div>
+    <div class="stat-cards">
+      <div class="sc"><div class="k">较上一周期</div><div class="v" id="statPrev"></div></div>
+      <div class="sc"><div class="k">日均 / 单日最高</div><div class="v" id="statMax"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span id="chartTitle">近 7 天</span><span class="sub">单位：元</span></div>
+      <div class="chart-wrap"><div id="chartBox"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span id="detailTitle">明细</span></div>
+      <div class="detail-list" id="detailList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 我的 ============ -->
+  <section id="tab-mine" class="hide">
+    <div class="card" style="padding:6px 14px">
+      <div class="menu-row" onclick="exportJson()">
+        <div class="mi" style="background:var(--primary-bg)">📤</div>
+        <div class="mt"><div class="t">导出备份</div><div class="s">下载 JSON 文件，换手机时用</div></div>
+        <div class="mv">›</div>
+      </div>
+      <div class="menu-row" onclick="copyJson()">
+        <div class="mi" style="background:var(--green-bg)">📋</div>
+        <div class="mt"><div class="t">复制数据到剪贴板</div><div class="s">粘贴到微信文件传输助手，云端暂存</div></div>
+        <div class="mv">›</div>
+      </div>
+      <div class="menu-row" onclick="document.getElementById('importFile').click()">
+        <div class="mi" style="background:var(--orange-bg)">📥</div>
+        <div class="mt"><div class="t">导入备份</div><div class="s">从备份文件恢复 / 合并数据</div></div>
+        <div class="mv">›</div>
+      </div>
+      <div class="menu-row" onclick="confirmClear()">
+        <div class="mi" style="background:var(--red-bg)">🗑️</div>
+        <div class="mt"><div class="t">清空全部数据</div><div class="s">删除所有订单，不可恢复</div></div>
+        <div class="mv">›</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">使用说明</div>
+      <div class="notice">
+        <b>1. 记一笔：</b>在"记账"页填写日期、金额和内容，保存即可。<br>
+        <b>2. 看统计：</b>在"统计"页切换 日 / 周 / 月 / 季 / 年，查看总收入与趋势。<br>
+        <b>3. 修改删除：</b>点击订单可编辑，点右侧 ✕ 删除。<br>
+        <b>4. 数据安全：</b>数据保存在当前设备的浏览器中。<b>请固定使用同一个浏览器记账</b>（比如只用微信打开，或只用手机浏览器），不要换着用，否则两个入口的数据互不相通。<br>
+        <b>5. 定期备份：</b>每周点一次"复制数据"发到微信，换手机后"导入备份"即可恢复。<br>
+        <b>6. 添加到桌面：</b>手机浏览器打开后，点菜单选择"添加到主屏幕"，使用体验和 App 一样。
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">数据统计</div>
+      <div class="notice" id="statSummary"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <div class="tab active" data-tab="add" onclick="switchTab('add')">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+    <span>记账</span>
+  </div>
+  <div class="tab" data-tab="stats" onclick="switchTab('stats')">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+    <span>统计</span>
+  </div>
+  <div class="tab" data-tab="mine" onclick="switchTab('mine')">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    <span>我的</span>
+  </div>
+</nav>
+
+<input type="file" id="importFile" accept=".json,application/json" class="hide" onchange="importJson(event)">
+<div class="toast" id="toast"></div>
+<div class="modal-mask hide" id="modalMask">
+  <div class="modal">
+    <h3 id="modalTitle">提示</h3>
+    <p id="modalText"></p>
+    <div class="btns">
+      <button class="btn btn-ghost" onclick="closeModal(false)">取消</button>
+      <button class="btn btn-primary" id="modalOk" onclick="closeModal(true)">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 数据层 ================= */
+const KEY = "orderLedger.v1";
+let orders = load();
+let editingId = null;
+let currentFilter = "all";
+let currentPeriod = "month";
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(o => o && o.date && o.amount != null).map(o => Object.assign({
+      id:null, date:"", amount:0, content:"", client:"", status:"paid", note:"", createdAt:0,
+      deposit:0, deadline:""
+    }, o));
+  }catch(e){ return []; }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(orders)); }
+// 实收金额 = 所有订单的定金 + 已收款订单的尾款
+function receivedAmount(list){
+  return list.reduce((a,o)=>{
+    const amt = Number(o.amount)||0;
+    const dep = Math.min(Number(o.deposit)||0, amt);
+    let sum = a + dep;
+    if(o.status === "paid" && amt > dep) sum += amt - dep;
+    return sum;
+  }, 0);
+}
+function genId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function todayStr(){ const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function fmtMoney(n){
+  const v = Math.round(Number(n || 0) * 100) / 100;
+  return v.toLocaleString("zh-CN", {minimumFractionDigits:0, maximumFractionDigits:2});
+}
+function fmtMoney2(n){ return Number(n||0).toLocaleString("zh-CN", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtShort(n){ return fmtMoney(n); }
+
+/* ================= 表单 ================= */
+function resetForm(){
+  document.getElementById("fDate").value = todayStr();
+  document.getElementById("fAmount").value = "";
+  document.getElementById("fDeposit").value = "";
+  document.getElementById("fDeadline").value = "";
+  document.getElementById("fContent").value = "";
+  document.getElementById("fClient").value = "";
+  document.getElementById("fClientOther").value = "";
+  document.getElementById("fClientOtherWrap").classList.add("hide");
+  document.getElementById("fStatus").value = "paid";
+  document.getElementById("fNote").value = "";
+  editingId = null;
+  updateBalance();
+  document.getElementById("formTitle").textContent = "记一笔";
+  document.getElementById("submitBtn").textContent = "＋ 保存订单";
+  document.getElementById("editingTip").classList.remove("show");
+}
+function updateBalance(){
+  const amount = parseFloat(document.getElementById("fAmount").value) || 0;
+  const deposit = parseFloat(document.getElementById("fDeposit").value) || 0;
+  const bal = Math.max(0, Math.round((amount - deposit) * 100) / 100);
+  const tip = document.getElementById("balanceTip");
+  if(tip) tip.textContent = "尾款：¥" + fmtMoney(bal) + "（自动 = 金额 − 定金）";
+}
+function toggleForm(){
+  const form = document.getElementById("orderForm");
+  const btn = document.getElementById("collapseBtn");
+  form.classList.toggle("hide");
+  btn.textContent = form.classList.contains("hide") ? "展开" : "收起";
+}
+function cancelEdit(){ resetForm(); toast("已取消编辑"); }
+const CLIENT_PRESETS = ["闲鱼","抖音","小红书","朋友介绍"];
+function onClientChange(){
+  const v = document.getElementById("fClient").value;
+  document.getElementById("fClientOtherWrap").classList.toggle("hide", v !== "其他");
+}
+function setClientField(v){
+  const sel = document.getElementById("fClient");
+  const otherWrap = document.getElementById("fClientOtherWrap");
+  const otherInput = document.getElementById("fClientOther");
+  if(!v){ sel.value = ""; otherInput.value = ""; otherWrap.classList.add("hide"); return; }
+  if(CLIENT_PRESETS.includes(v)){ sel.value = v; otherInput.value = ""; otherWrap.classList.add("hide"); return; }
+  sel.value = "其他";
+  const m = v.match(/^其他[:：](.+)$/);
+  otherInput.value = m ? m[1].trim() : v;
+  otherWrap.classList.remove("hide");
+}
+function submitForm(e){
+  e.preventDefault();
+  const date = document.getElementById("fDate").value;
+  const amount = parseFloat(document.getElementById("fAmount").value);
+  const content = document.getElementById("fContent").value.trim();
+  if(!date){ toast("请选择日期"); return; }
+  if(!(amount >= 0)){ toast("请输入有效金额"); return; }
+  if(!content){ toast("请输入订单内容"); return; }
+  const clientSel = document.getElementById("fClient").value;
+  if(!clientSel){ toast("请选择客户/来源"); return; }
+  const depositRawStr = document.getElementById("fDeposit").value;
+  if(depositRawStr === ""){ toast("请填写定金（没有就填 0）"); return; }
+  const depositRaw = parseFloat(depositRawStr);
+  const deposit = (depositRaw >= 0 && !isNaN(depositRaw)) ? Math.round(depositRaw * 100) / 100 : 0;
+  if(deposit > amount + 0.001){ toast("定金不能超过总金额"); return; }
+  const deadline = document.getElementById("fDeadline").value;
+  if(!deadline){ toast("请选择最晚交付日期"); return; }
+  let clientVal = clientSel;
+  if(clientSel === "其他"){
+    const other = document.getElementById("fClientOther").value.trim();
+    clientVal = other ? "其他:" + other : "其他";
+  }
+  const rec = {
+    id: editingId || genId(),
+    date: date,
+    amount: Math.round(amount * 100) / 100,
+    content: content,
+    client: clientVal,
+    deposit: deposit,
+    deadline: deadline,
+    status: document.getElementById("fStatus").value,
+    note: document.getElementById("fNote").value.trim(),
+    createdAt: editingId ? (orders.find(o=>o.id===editingId)||{}).createdAt : Date.now()
+  };
+  // 重要：基于最新存储合并再写回，避免多个入口/标签页互相覆盖丢数据
+  const latest = load();
+  if(editingId){
+    const i = latest.findIndex(o => o.id === editingId);
+    if(i >= 0) latest[i] = rec; else latest.push(rec);
+    toast("已保存修改");
+  }else{
+    latest.push(rec);
+    toast("已记录 ✔");
+  }
+  orders = latest;
+  save();
+  resetForm();
+  renderList();
+  renderHeader();
+}
+function startEdit(id){
+  const o = orders.find(x => x.id === id);
+  if(!o) return;
+  editingId = id;
+  document.getElementById("fDate").value = o.date;
+  document.getElementById("fAmount").value = o.amount;
+  document.getElementById("fDeposit").value = o.deposit || "";
+  document.getElementById("fDeadline").value = o.deadline || "";
+  updateBalance();
+  document.getElementById("fContent").value = o.content;
+  document.getElementById("fClient").value = o.client || "";
+  setClientField(o.client || "");
+  document.getElementById("fStatus").value = o.status || "paid";
+  document.getElementById("fNote").value = o.note || "";
+  document.getElementById("formTitle").textContent = "编辑订单";
+  document.getElementById("submitBtn").textContent = "✓ 保存修改";
+  document.getElementById("editingTip").classList.add("show");
+  const form = document.getElementById("orderForm");
+  form.classList.remove("hide");
+  document.getElementById("collapseBtn").textContent = "收起";
+  document.getElementById("orderForm").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function delOrder(id, e){
+  e.stopPropagation();
+  openModal("删除订单", "确定删除这条订单吗？删除后不可恢复。", () => {
+    orders = load().filter(o => o.id !== id);
+    if(editingId === id) resetForm();
+    save(); renderList(); renderHeader(); toast("已删除");
+  });
+}
+
+/* ================= 列表 ================= */
+function getFiltered(){
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  let list = orders.slice().sort((a,b) => a.date === b.date ? (b.createdAt - a.createdAt) : (a.date < b.date ? 1 : -1));
+  if(currentFilter !== "all") list = list.filter(o => o.status === currentFilter);
+  if(q){
+    list = list.filter(o =>
+      (o.content||"").toLowerCase().includes(q) ||
+      (o.client||"").toLowerCase().includes(q) ||
+      (o.note||"").toLowerCase().includes(q)
+    );
+  }
+  return list;
+}
+const STATUS_MAP = {doing:"进行中", done:"已完成", paid:"已收款"};
+const FILTERS = [["all","全部"],["paid","已收款"],["done","已完成"],["doing","进行中"]];
+function renderChips(){
+  const box = document.getElementById("filterChips");
+  box.innerHTML = FILTERS.map(([k,label]) =>
+    `<div class="chip ${currentFilter===k?"active":""}" onclick="currentFilter='${k}';renderChips();renderList()">${label}</div>`
+  ).join("");
+}
+function renderList(){
+  const list = getFiltered();
+  document.getElementById("listCount").textContent = list.length + " 笔";
+  const box = document.getElementById("orderList");
+  if(!list.length){
+    box.innerHTML = `<div class="empty"><div class="big">📭</div>还没有订单<br>点上方"记一笔"开始记录吧</div>`;
+    return;
+  }
+  box.innerHTML = list.map(o => {
+    const m = o.date.split("-");
+    const badge = `<span class="badge ${o.status}">${STATUS_MAP[o.status]||""}</span>`;
+    const client = o.client ? `<span>·</span><span>${esc(o.client)}</span>` : "";
+    const dep = (Number(o.deposit)||0) > 0 ? `<span>·</span><span>定金¥${fmtShort(o.deposit)}</span>` : "";
+    const dl = o.deadline ? `<span>·</span><span>${o.deadline.split("-").slice(1).join("/")}前交</span>` : "";
+    const note = o.note ? `<span>·</span><span>${esc(o.note)}</span>` : "";
+    const amt = Number(o.amount)||0;
+    const depAmt = Math.min(Number(o.deposit)||0, amt);
+    const balance = Math.round((amt - depAmt) * 100) / 100;
+    const unpaid = (o.status !== "paid" && balance > 0.005) ? balance : 0;
+    return `<div class="order-item" onclick="startEdit('${o.id}')">
+      <div class="date-box"><div class="d">${m[2]}</div><div class="m">${m[0]}-${m[1]}</div></div>
+      <div class="info">
+        <div class="content">${esc(o.content)}</div>
+        <div class="meta">${badge}${client}${dep}${dl}${note}</div>
+      </div>
+      <div class="right">
+        <div class="amount">${fmtShort(o.amount)}</div>
+        ${unpaid > 0 ? `<div class="unpaid-tip">尾款 ¥${fmtShort(unpaid)} 未收</div>` : `<div class="cleared-tip">已结清</div>`}
+        <button class="del" onclick="delOrder('${o.id}',event)">✕ 删除</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ================= 统计 ================= */
+const PERIODS = [["day","日"],["week","周"],["month","月"],["quarter","季"],["year","年"]];
+function parseDate(s){ const p = s.split("-"); return new Date(p[0], p[1]-1, p[2]); }
+function startOfWeek(d){ const day = (d.getDay() + 6) % 7; const r = new Date(d); r.setDate(d.getDate() - day); r.setHours(0,0,0,0); return r; }
+function addDays(d, n){ const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+function addMonths(d, n){ const r = new Date(d); r.setMonth(r.getMonth() + n); return r; }
+function dateStr(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+
+function sumRange(fromStr, toStr){
+  let sum = 0, count = 0;
+  orders.forEach(o => { if(o.date >= fromStr && o.date <= toStr){ sum += Number(o.amount)||0; count++; } });
+  return {sum, count};
+}
+
+function buildPeriodStats(period){
+  const now = new Date();
+  const today = dateStr(now);
+  let title, curFrom, curTo, prevFrom, prevTo, bars, detailRows, chgText;
+
+  if(period === "day"){
+    title = "今日";
+    const y = dateStr(addDays(now,-1));
+    const t = sumRange(today, today);
+    const p = sumRange(y, y);
+    curFrom = curTo = today; prevFrom = prevTo = y;
+    bars = []; detailRows = [];
+    for(let i=6;i>=0;i--){
+      const d = addDays(now,-i), ds = dateStr(d);
+      const s = sumRange(ds, ds);
+      bars.push({label: i===0 ? "今天" : (d.getMonth()+1)+"/"+d.getDate(), value: s.sum, count: s.count});
+      if(i===0) detailRows.push({label:"今日订单", value:s.count});
+    }
+    chgText = t.sum >= p.sum ? "较昨日 ↑" : "较昨日 ↓";
+  }else if(period === "week"){
+    const mon = startOfWeek(now);
+    const sun = addDays(mon, 6);
+    const lastMon = addDays(mon,-7), lastSun = addDays(mon,-1);
+    title = "本周";
+    curFrom = dateStr(mon); curTo = dateStr(sun);
+    prevFrom = dateStr(lastMon); prevTo = dateStr(lastSun);
+    const t = sumRange(curFrom, curTo), p = sumRange(prevFrom, prevTo);
+    bars = []; detailRows = [];
+    const weekDays = ["周一","周二","周三","周四","周五","周六","周日"];
+    for(let i=0;i<7;i++){
+      const d = addDays(mon,i), ds = dateStr(d);
+      const s = sumRange(ds, ds);
+      bars.push({label: weekDays[i], value:s.sum, count:s.count});
+      if(s.count) detailRows.push({label: (d.getMonth()+1)+"/"+d.getDate()+" "+weekDays[i], value:s.sum});
+    }
+    chgText = t.sum >= p.sum ? "较上周 ↑" : "较上周 ↓";
+  }else if(period === "month"){
+    const y = now.getFullYear(), m = now.getMonth();
+    title = "本月";
+    curFrom = y+"-"+pad(m+1)+"-01";
+    curTo = dateStr(new Date(y, m+1, 0));
+    const pm = new Date(y, m-1, 1);
+    prevFrom = pm.getFullYear()+"-"+pad(pm.getMonth()+1)+"-01";
+    prevTo = dateStr(new Date(y, m, 0));
+    const t = sumRange(curFrom, curTo), p = sumRange(prevFrom, prevTo);
+    bars = []; detailRows = [];
+    for(let i=11;i>=0;i--){
+      const d = new Date(y, m-i, 1);
+      const f = d.getFullYear()+"-"+pad(d.getMonth()+1)+"-01";
+      const t2 = dateStr(new Date(d.getFullYear(), d.getMonth()+1, 0));
+      const s = sumRange(f, t2);
+      bars.push({label: d.getFullYear()+"."+(d.getMonth()+1), value:s.sum, count:s.count});
+    }
+    const daysActive = new Set(orders.filter(o=>o.date>=curFrom&&o.date<=curTo).map(o=>o.date)).size;
+    detailRows.push({label:"本月有收入天数", value: daysActive + " 天"});
+    chgText = t.sum >= p.sum ? "较上月 ↑" : "较上月 ↓";
+  }else if(period === "quarter"){
+    const q = Math.floor(now.getMonth()/3);
+    const qStart = new Date(now.getFullYear(), q*3, 1);
+    curFrom = dateStr(qStart);
+    curTo = dateStr(new Date(now.getFullYear(), q*3+3, 0));
+    const pq = new Date(now.getFullYear(), q*3-3, 1);
+    prevFrom = dateStr(pq);
+    prevTo = dateStr(new Date(pq.getFullYear(), pq.getMonth()+3, 0));
+    title = "本季度";
+    const t = sumRange(curFrom, curTo), p = sumRange(prevFrom, prevTo);
+    bars = []; detailRows = [];
+    for(let i=7;i>=0;i--){
+      const d = new Date(now.getFullYear(), q*3 - i*3, 1);
+      const f = dateStr(d);
+      const t2 = dateStr(new Date(d.getFullYear(), d.getMonth()+3, 0));
+      const s = sumRange(f, t2);
+      bars.push({label: d.getFullYear()+"Q"+(Math.floor(d.getMonth()/3)+1), value:s.sum, count:s.count});
+    }
+    const qm = [["Q1","1-3月"],["Q2","4-6月"],["Q3","7-9月"],["Q4","10-12月"]];
+    for(let i=0;i<4;i++){
+      const f = now.getFullYear()+"-"+pad(q*3+1+i)+"-01";
+      const t2 = dateStr(new Date(now.getFullYear(), q*3+1+i, 0));
+      const s = sumRange(f, t2);
+      if(s.count) detailRows.push({label: qm[q][0]+" "+qm[q][1], value:s.sum});
+    }
+    chgText = t.sum >= p.sum ? "较上季度 ↑" : "较上季度 ↓";
+  }else{
+    title = "今年";
+    curFrom = now.getFullYear()+"-01-01";
+    curTo = now.getFullYear()+"-12-31";
+    prevFrom = (now.getFullYear()-1)+"-01-01";
+    prevTo = (now.getFullYear()-1)+"-12-31";
+    const t = sumRange(curFrom, curTo), p = sumRange(prevFrom, prevTo);
+    bars = []; detailRows = [];
+    for(let i=4;i>=0;i--){
+      const y = now.getFullYear()-i;
+      const s = sumRange(y+"-01-01", y+"-12-31");
+      bars.push({label: y+"年", value:s.sum, count:s.count});
+    }
+    const ym = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+    for(let i=0;i<12;i++){
+      const f = now.getFullYear()+"-"+pad(i+1)+"-01";
+      const t2 = dateStr(new Date(now.getFullYear(), i+1, 0));
+      const s = sumRange(f, t2);
+      if(s.count) detailRows.push({label: ym[i], value:s.sum});
+    }
+    chgText = t.sum >= p.sum ? "较去年 ↑" : "较去年 ↓";
+  }
+
+  const cur = sumRange(curFrom, curTo);
+  const prev = sumRange(prevFrom, prevTo);
+  const diff = prev.sum > 0 ? Math.round((cur.sum - prev.sum) / prev.sum * 100) : (cur.sum > 0 ? 100 : 0);
+  const diffText = (cur.sum >= prev.sum ? "+" : "") + diff + "%";
+  return {title, curFrom, curTo, cur, prev, diffText, chgText, bars, detailRows};
+}
+
+function renderBars(bars){
+  const box = document.getElementById("chartBox");
+  const max = Math.max.apply(null, bars.map(b=>b.value).concat([1]));
+  const w = Math.max(320, bars.length * 44);
+  const h = 210, barArea = 150;
+  const svg = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">` +
+    bars.map((b,i)=>{
+      const bw = 26;
+      const x = i*44 + (44-bw)/2;
+      const bh = Math.round(b.value / max * barArea);
+      const y = 20 + barArea - bh;
+      const val = b.value > 0 ? `<text x="${x+bw/2}" y="${y-6}" text-anchor="middle" font-size="10" fill="#20322b" font-weight="700">${fmtShort(b.value)}</text>` : "";
+      const rect = b.value > 0
+        ? `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="5" fill="#4fae8b"><animate attributeName="height" from="0" to="${bh}" dur="0.4s" fill="freeze"/></rect>`
+        : `<rect x="${x}" y="${20+barArea-3}" width="${bw}" height="3" rx="1.5" fill="#e6eee9"/>`;
+      return val + rect +
+        `<text x="${x+bw/2}" y="${20+barArea+16}" text-anchor="middle" font-size="9.5" fill="#677a72">${b.label}</text>` +
+        (b.count>0 ? `<text x="${x+bw/2}" y="${20+barArea+30}" text-anchor="middle" font-size="8.5" fill="#94a59d">${b.count}单</text>` : "");
+    }).join("") + `</svg>`;
+  box.innerHTML = svg;
+}
+
+function renderStats(){
+  const s = buildPeriodStats(currentPeriod);
+  document.getElementById("periodLabel").textContent = s.title;
+  document.getElementById("periodChg").textContent = s.chgText;
+  document.getElementById("statTotal").textContent = fmtMoney(s.cur.sum);
+  document.getElementById("statOrders").textContent = s.cur.count + " 笔订单";
+  document.getElementById("statAvg").textContent = s.cur.count ? "平均 ¥" + fmtMoney(s.cur.sum / s.cur.count) : "暂无平均";
+  const daysActive = new Set(orders.filter(o=>o.date>=s.curFrom&&o.date<=s.curTo).map(o=>o.date)).size;
+  document.getElementById("statDays").textContent = daysActive + " 个接单日";
+  document.getElementById("statPrev").textContent = s.prev.sum > 0 ? "¥" + fmtMoney(s.prev.sum) + " (" + s.diffText + ")" : "¥0";
+  const maxBar = s.bars.reduce((a,b) => b.value > a.value ? b : a, {value:0});
+  document.getElementById("statMax").textContent = maxBar.value > 0 ? "¥" + fmtMoney(maxBar.value) : "—";
+  document.getElementById("chartTitle").textContent = (currentPeriod==="day"?"近 7 天":currentPeriod==="week"?"本周 7 天":currentPeriod==="month"?"近 12 个月":currentPeriod==="quarter"?"近 8 个季度":"近 5 年");
+  renderBars(s.bars);
+  const dl = document.getElementById("detailList");
+  if(!s.detailRows.length){
+    dl.innerHTML = `<div class="empty">该周期暂无数据</div>`;
+  }else{
+    const showDays = currentPeriod === "day";
+    dl.innerHTML = s.detailRows.map(r =>
+      `<div class="dl-row"><span class="dl-label">${r.label}</span><span class="dl-val">${showDays && typeof r.value === "number" ? "¥"+fmtMoney(r.value) : r.value}</span></div>`
+    ).join("");
+  }
+  document.getElementById("detailTitle").textContent = s.title + "明细";
+}
+
+function renderPeriodTabs(){
+  document.getElementById("periodTabs").innerHTML = PERIODS.map(([k,label]) =>
+    `<div class="pt ${currentPeriod===k?"active":""}" onclick="currentPeriod='${k}';renderPeriodTabs();renderStats()">${label}</div>`
+  ).join("");
+}
+
+/* ================= 我的 ================= */
+function exportJson(){
+  if(!orders.length){ toast("还没有数据可导出"); return; }
+  const blob = new Blob([JSON.stringify(orders)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "栗禾excel备份-" + todayStr() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  toast("已导出备份文件");
+}
+function copyJson(){
+  if(!orders.length){ toast("还没有数据可复制"); return; }
+  const txt = JSON.stringify(orders);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast("已复制，可粘贴到微信保存"), ()=>fallbackCopy(txt));
+  }else{ fallbackCopy(txt); }
+}
+function fallbackCopy(txt){
+  const ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("已复制，可粘贴到微信保存"); }catch(e){ toast("复制失败，请用导出备份"); }
+  ta.remove();
+}
+function importJson(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const arr = JSON.parse(reader.result);
+      if(!Array.isArray(arr)) throw new Error("格式不对");
+      const valid = arr.filter(o => o && o.date && o.amount != null);
+      if(!valid.length) throw new Error("没有有效数据");
+      orders = load(); // 基于最新存储合并，避免覆盖
+      const ids = new Set(orders.map(o=>o.id));
+      let added = 0, merged = 0;
+      valid.forEach(o => {
+        o.id = o.id || genId();
+        if(ids.has(o.id)){ merged++; } else { orders.push(o); added++; ids.add(o.id); }
+      });
+      save(); renderList(); renderHeader(); renderStats();
+      toast("导入完成：新增 " + added + " 条，更新 " + merged + " 条");
+    }catch(err){
+      toast("导入失败：文件不是有效的备份");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+function confirmClear(){
+  const count = load().length;
+  openModal("清空全部数据", "将删除全部 " + count + " 条订单，此操作不可恢复！建议先导出备份。", () => {
+    orders = [];
+    editingId = null;
+    save(); resetForm(); renderList(); renderHeader(); renderStats();
+    toast("已清空");
+  });
+}
+
+/* ================= 弹窗 & Toast ================= */
+let modalCb = null;
+function openModal(title, text, cb){
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalText").textContent = text;
+  document.getElementById("modalMask").classList.remove("hide");
+  modalCb = cb;
+}
+function closeModal(ok){
+  document.getElementById("modalMask").classList.add("hide");
+  if(ok && modalCb){ const cb = modalCb; modalCb = null; cb(); }
+  modalCb = null;
+}
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+/* ================= 导航 & 头部 ================= */
+function switchTab(tab){
+  ["add","stats","mine"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hide", t !== tab));
+  document.querySelectorAll("nav .tab").forEach(el => el.classList.toggle("active", el.dataset.tab === tab));
+  if(tab === "stats") renderStats();
+  if(tab === "mine") renderMine();
+  window.scrollTo(0,0);
+}
+function renderHeader(){
+  const now = new Date();
+  const f = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-01";
+  const t = dateStr(new Date(now.getFullYear(), now.getMonth()+1, 0));
+  const s = sumRange(f, t);
+  document.getElementById("headerMonthAmount").textContent = "¥" + fmtMoney(s.sum);
+  const total = orders.reduce((a,o)=>a+(Number(o.amount)||0),0);
+  const paid = orders.filter(o=>o.status==="paid").reduce((a,o)=>a+(Number(o.amount)||0),0);
+  document.getElementById("headerTotalAmount").textContent = "¥" + fmtMoney(total);
+  document.getElementById("headerTotalCount").textContent = orders.length + " 笔 · 实收 ¥" + fmtMoney(receivedAmount(orders));
+}
+function renderMine(){
+  const total = orders.reduce((a,o)=>a+(Number(o.amount)||0),0);
+  const received = receivedAmount(orders);
+  const days = new Set(orders.map(o=>o.date)).size;
+  document.getElementById("statSummary").innerHTML =
+    `累计 <b>${orders.length}</b> 笔订单　接单总额 <b>¥${fmtMoney(total)}</b><br>` +
+    `实际收款 <b>¥${fmtMoney(received)}</b>（定金+已结尾款）　共 <b>${days}</b> 个接单日`;
+}
+
+function showAbout(){
+  toast("🌰 栗禾excel · 记账工作台 v1.2");
+}
+
+/* ================= 初始化 ================= */
+// 下拉刷新：页面在顶部时下拉超过阈值即重新加载
+(function initPullRefresh(){
+  const tip = document.getElementById("pullTip");
+  if(!tip) return;
+  const text = document.getElementById("pullText");
+  const arrow = document.getElementById("pullArrow");
+  const THRESHOLD = 70;
+  let startY = 0, pulling = false, dist = 0, refreshing = false;
+
+  function update(d){
+    tip.classList.add("show");
+    arrow.classList.remove("spin");
+    if(d >= THRESHOLD){
+      arrow.classList.add("flip");
+      text.textContent = "松开刷新";
+    }else{
+      arrow.classList.remove("flip");
+      text.textContent = "下拉刷新";
+    }
+  }
+  function hide(){
+    tip.classList.remove("show");
+    arrow.classList.remove("flip");
+    arrow.classList.remove("spin");
+    arrow.innerHTML = "↓";
+    text.textContent = "下拉刷新";
+  }
+
+  window.addEventListener("touchstart", (e) => {
+    if(refreshing) return;
+    if(window.scrollY <= 0){ startY = e.touches[0].clientY; pulling = true; dist = 0; }
+  }, {passive:true});
+
+  window.addEventListener("touchmove", (e) => {
+    if(!pulling || refreshing) return;
+    const d = e.touches[0].clientY - startY;
+    if(d > 0 && window.scrollY <= 0){
+      if(d > 0) e.preventDefault();
+      dist = d;
+      update(d);
+    }
+  }, {passive:false});
+
+  window.addEventListener("touchend", () => {
+    if(!pulling) return;
+    pulling = false;
+    if(dist >= THRESHOLD){
+      refreshing = true;
+      tip.classList.add("show");
+      arrow.innerHTML = "⟳";
+      arrow.classList.add("spin");
+      arrow.classList.remove("flip");
+      text.textContent = "刷新中…";
+      setTimeout(() => location.reload(), 450);
+    } else {
+      hide();
+    }
+    dist = 0;
+  });
+})();
+
+// 同一浏览器多标签页：存储变化时自动同步，避免旧页面覆盖新数据
+window.addEventListener("storage", (e) => {
+  if(e.key === KEY){
+    orders = load();
+    renderList(); renderHeader(); renderStats();
+  }
+});
+document.addEventListener("DOMContentLoaded", () => {
+  resetForm();
+  renderChips();
+  renderList();
+  renderHeader();
+  renderPeriodTabs();
+  renderStats();
+});
+</script>
+</body>
+</html>
